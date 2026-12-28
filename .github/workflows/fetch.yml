@@ -1,0 +1,23 @@
+name: fetch-html
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch page
+        run: |
+          if [ ! -s index.html ]; then
+            curl -fsSL --retry 3 -o index.html "https://drive.usercontent.google.com/download?id=1C-Z_Z2akfPoxjD_L4GFbkBAmtImyC48U&export=download&confirm=t"
+            wc -c index.html
+          fi
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Add site page"
+          git push
